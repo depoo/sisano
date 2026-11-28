@@ -190,11 +190,17 @@ public class AsignacionController {
         StackPane pane = new StackPane();
         pane.setPrefHeight(50);
         pane.setMaxWidth(Double.MAX_VALUE);
-        pane.getStyleClass().add("calendario-celda"); 
+        pane.getStyleClass().add("calendario-celda");
+
+        // NUEVO: Detectar si la fecha es anterior a hoy y pintarla gris
+        boolean esPasado = fecha.isBefore(LocalDate.now());
+        if (esPasado) {
+            pane.setStyle("-fx-background-color: #eaeded; -fx-opacity: 0.65;");
+        }
 
         Disponibilidad actual = existentes.stream()
-            .filter(d -> d.getFecha().equals(fecha) && d.getHoraInicio().equals(hora))
-            .findFirst().orElse(null);
+                .filter(d -> d.getFecha().equals(fecha) && d.getHoraInicio().equals(hora))
+                .findFirst().orElse(null);
 
         if (actual != null) {
             pane.getStyleClass().add("slot-ocupado");
@@ -204,35 +210,32 @@ public class AsignacionController {
             lbl.setWrapText(true);
             pane.getChildren().add(lbl);
 
-            ContextMenu contextMenu = new ContextMenu();
-            MenuItem itemEliminar = new MenuItem("Eliminar Asignación");
-            itemEliminar.setOnAction(e -> confirmarEliminacion(actual));
-            contextMenu.getItems().add(itemEliminar);
+            // NUEVO: Solo permitir eliminar asignación si la fecha NO es pasada
+            if (!esPasado) {
+                ContextMenu contextMenu = new ContextMenu();
+                MenuItem itemEliminar = new MenuItem("Eliminar Asignación");
+                itemEliminar.setOnAction(e -> confirmarEliminacion(actual));
+                contextMenu.getItems().add(itemEliminar);
 
-            pane.setOnContextMenuRequested(e -> contextMenu.show(pane, e.getScreenX(), e.getScreenY()));
+                pane.setOnContextMenuRequested(e -> contextMenu.show(pane, e.getScreenX(), e.getScreenY()));
+            }
         } else {
-            // El slot está vacío (Blanco)
-            pane.setOnMouseClicked(e -> {
-                if (e.getButton() == MouseButton.PRIMARY) {
-                    
-                    // Verificamos qué hay en el Combo Superior
-                    Item medicoSeleccionado = comboMedicos.getValue();
-                    
-                    // CONDICIÓN: Si hay un médico seleccionado Y NO ES la opción "Ver Todos" (ID 0)
-                    if (medicoSeleccionado != null && medicoSeleccionado.id != 0) {
-                        
-                        // MODO RÁPIDO: Asignar directo
-                        procesarAsignacion(pane, idSala, fecha, hora, medicoSeleccionado);
-                        
-                    } else {
-                        
-                        // MODO SELECCIÓN: No hay médico fijo, abrir ventana
-                        abrirDialogoSeleccionMedico(pane, idSala, fecha, hora);
+            // NUEVO: Solo permitir asignar médico si la fecha NO es pasada
+            if (!esPasado) {
+                pane.setOnMouseClicked(e -> {
+                    if (e.getButton() == MouseButton.PRIMARY) {
+                        Item medicoSeleccionado = comboMedicos.getValue();
+
+                        if (medicoSeleccionado != null && medicoSeleccionado.id != 0) {
+                            procesarAsignacion(pane, idSala, fecha, hora, medicoSeleccionado);
+                        } else {
+                            abrirDialogoSeleccionMedico(pane, idSala, fecha, hora);
+                        }
                     }
-                }
-            });
+                });
+            }
         }
-        return pane;        
+        return pane;
     }
 
     private String obtenerNombreMedico(int idMedico) {

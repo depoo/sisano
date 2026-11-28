@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
+<?import javafx.scene.layout.*?>
+
+<TabPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.sisano.controller.PacientePortalController"
+         stylesheets="@styles.css"
+         tabClosingPolicy="UNAVAILABLE">
+
+    <!-- PESTAÑA 1: MIS CITAS E HISTORIAL -->
+    <Tab text="Mis Citas e Historial">
+        <BorderPane>
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <top>
+                <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 0 0 15 0;">
+                    <Label text="Historial y Próximas Citas" styleClass="titulo-modulo"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Actualizar" onAction="#cargarTodo" styleClass="btn-icon"/>
+                    <Button text="Cancelar Cita Seleccionada" onAction="#cancelarCita" styleClass="btn-danger-outline"/>
+                </HBox>
+            </top>
+            <center>
+                <TableView fx:id="tablaMisCitas">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn text="Fecha" prefWidth="90" style="-fx-alignment: CENTER;">
+                            <cellValueFactory><PropertyValueFactory property="fecha"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Hora" prefWidth="70" style="-fx-alignment: CENTER;">
+                            <cellValueFactory><PropertyValueFactory property="hora"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Médico" prefWidth="160">
+                            <cellValueFactory><PropertyValueFactory property="medico"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Especialidad" prefWidth="120">
+                            <cellValueFactory><PropertyValueFactory property="especialidad"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Sala" prefWidth="100">
+                            <cellValueFactory><PropertyValueFactory property="sala"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Estado" prefWidth="100" style="-fx-alignment: CENTER;">
+                            <cellValueFactory><PropertyValueFactory property="estado"/></cellValueFactory>
+                        </TableColumn>
+                    </columns>
+                </TableView>
+            </center>
+            <!-- NUEVO: Panel inferior para leer el diagnóstico/indicaciones completas del médico -->
+            <bottom>
+                <VBox spacing="5" style="-fx-padding: 15 0 0 0;">
+                    <Label text="Diagnóstico / Observaciones del Médico (haz clic en una cita):" styleClass="label-campo"/>
+                    <TextArea fx:id="txtDiagnosticoDetalle" editable="false" wrapText="true" prefHeight="90"
+                              promptText="Seleccione una cita para ver el diagnóstico o indicaciones registradas por su médico..."/>
+                </VBox>
+            </bottom>
+        </BorderPane>
+    </Tab>
+
+    <!-- PESTAÑA 2: RESERVAR NUEVA CITA -->
+    <Tab text="Reservar Cita">
+        <BorderPane>
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <top>
+                <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 0 0 15 0;">
+                    <Label text="Horarios Disponibles" styleClass="titulo-modulo"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Refrescar Horarios" onAction="#cargarHorariosDisponibles" styleClass="btn-icon"/>
+                </HBox>
+            </top>
+            <center>
+                <TableView fx:id="tablaDisponibles">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn text="Fecha" prefWidth="100" style="-fx-alignment: CENTER;">
+                            <cellValueFactory><PropertyValueFactory property="fecha"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Hora" prefWidth="80" style="-fx-alignment: CENTER;">
+                            <cellValueFactory><PropertyValueFactory property="hora"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Médico" prefWidth="180">
+                            <cellValueFactory><PropertyValueFactory property="medico"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Especialidad" prefWidth="140">
+                            <cellValueFactory><PropertyValueFactory property="especialidad"/></cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Sala" prefWidth="120">
+                            <cellValueFactory><PropertyValueFactory property="sala"/></cellValueFactory>
+                        </TableColumn>
+                    </columns>
+                </TableView>
+            </center>
+            <bottom>
+                <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 15 0 0 0;">
+                    <TextField fx:id="txtMotivo" promptText="Motivo de consulta (ej. Control general)..." HBox.hgrow="ALWAYS"/>
+                    <Button text="Confirmar Reserva" onAction="#reservarCita" styleClass="btn-primary"/>
+                </HBox>
+            </bottom>
+        </BorderPane>
+    </Tab>
+
+    <!-- PESTAÑA 3: MI PERFIL -->
+    <Tab text="Mi Perfil">
+        <VBox alignment="TOP_LEFT" spacing="15" maxWidth="450">
+            <padding><Insets top="30" right="30" bottom="30" left="30"/></padding>
+
+            <Label text="Mis Datos de Contacto" styleClass="titulo-modulo"/>
+            <Separator/>
+
+            <VBox spacing="5">
+                <Label text="Nombre Completo:" styleClass="label-campo"/>
+                <TextField fx:id="txtPerfilNombre" disable="true"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="DNI:" styleClass="label-campo"/>
+                <TextField fx:id="txtPerfilDni" disable="true"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="Teléfono / Celular:" styleClass="label-campo"/>
+                <TextField fx:id="txtPerfilTelefono" promptText="Ingrese su teléfono"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="Correo Electrónico:" styleClass="label-campo"/>
+                <TextField fx:id="txtPerfilEmail" promptText="correo@ejemplo.com"/>
+            </VBox>
+
+            <Button text="Actualizar Contacto" onAction="#actualizarPerfil" styleClass="btn-primary" maxWidth="Infinity"/>
+        </VBox>
+    </Tab>
+
+</TabPane>

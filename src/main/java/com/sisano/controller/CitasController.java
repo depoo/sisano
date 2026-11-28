@@ -17,6 +17,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Optional;
+import com.sisano.service.strategy.EntradaStrategy;
+import com.sisano.service.strategy.IProcesamientoStrategy;
 
 public class CitasController {
 
@@ -151,16 +153,44 @@ public class CitasController {
         Cita cita = citaRepo.buscarPorDisponibilidad(d.getId());
         if (cita != null) {
             Label lbl = new Label(cita.getNombrePacienteAux() + "\n(" + d.getHoraInicio() + ")");
+            String estado = cita.getEstado() != null ? cita.getEstado() : "PROGRAMADA";
+            if ("EN_SALA".equals(estado)) {
+                pane.setStyle("-fx-background-color: #fef5e7; -fx-border-color: #f39c12; -fx-border-width: 0 0 0 4;");
+                lbl.setText(cita.getNombrePacienteAux() + "\n(EN SALA)");
+            } else if ("FINALIZADA".equals(estado)) {
+                pane.setStyle("-fx-background-color: #eaeded; -fx-border-color: #7f8c8d; -fx-border-width: 0 0 0 4;");
+                lbl.setText(cita.getNombrePacienteAux() + "\n(FINALIZADA)");
+            }
             lbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #922b21; -fx-text-alignment: center;");
             pane.getChildren().add(lbl);
 
             ContextMenu menu = new ContextMenu();
+            // Item llegada
+            MenuItem itemLlegada = new MenuItem("Registrar Llegada (En Sala)");
+            itemLlegada.setOnAction(e -> {
+                try {
+                    IProcesamientoStrategy estrategia = new EntradaStrategy();
+                    estrategia.procesar(cita);
+                    mostrarAlerta(estrategia.getNombreMovimiento(),
+                            "Paciente " + cita.getNombrePacienteAux() + " marcado como EN_SALA.");
+                } catch (IllegalStateException ex) {
+                    mostrarAlerta("Transición no permitida (Patrón State)", ex.getMessage());
+                }
+            });
+            // Postergar
             MenuItem itemPostergar = new MenuItem("📅 Postergar (Mover)");
-            itemPostergar.setOnAction(e -> iniciarPostergacion(cita, pane));
+            itemPostergar.setOnAction(e -> {
+                if (!"PROGRAMADA".equals(cita.getEstado())) {
+                    mostrarAlerta("Acción no permitida", "Solo se pueden postergar citas en estado PROGRAMADA.");
+                    return;
+                }
+                iniciarPostergacion(cita, pane);
+            });
+            // Eliminar
             MenuItem itemEliminar = new MenuItem("Cancelar Cita");
             itemEliminar.setOnAction(e -> cancelarCita(cita, d));
-            
-            menu.getItems().addAll(itemPostergar, itemEliminar);
+
+            menu.getItems().addAll(itemLlegada, itemPostergar, itemEliminar);
             pane.setOnContextMenuRequested(e -> menu.show(pane, e.getScreenX(), e.getScreenY()));
         }
     }
@@ -265,7 +295,6 @@ public class CitasController {
             
             if(citaService.agendarCita(nueva)) {
                 d.setEstado("OCUPADO");
-                disponibRepo.guardar(d);
                 renderizarCalendario();
                 mostrarAlerta("Éxito", "Cita agendada para: " + pacienteSeleccionadoParaCita.getNombre());
             }
@@ -378,6 +407,15 @@ public class CitasController {
         confirm.setTitle("Cancelar Cita");
         confirm.setHeaderText("¿Estás seguro de cancelar la cita?");
         confirm.setContentText("Paciente: " + c.getNombrePacienteAux() + "\nEl horario quedará libre para otros pacientes.");
+
+        try {
+            // El patrón State bloquea cancelar si está EN_SALA o FINALIZADA y dispara Observer si es válida
+            com.sisano.service.state.CitaContext ctx = new com.sisano.service.state.CitaContext(c);
+            ctx.cancelar();
+        } catch (IllegalStateException ex) {
+            mostrarAlerta("Transición no permitida (Patrón State)", ex.getMessage());
+            return;
+        }
 
         if(confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
             // 1. Borrar la cita de la tabla Cita

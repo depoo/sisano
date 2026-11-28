@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.sisano.controller.MedicoAgendaController"
+            stylesheets="@styles.css">
+
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <top>
+        <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 0 0 15 0;">
+            <Label text="Mi Agenda de Citas" styleClass="titulo-modulo"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Actualizar Agenda" onAction="#cargarAgenda" styleClass="btn-icon"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tablaCitas">
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+            <columns>
+                <TableColumn text="Fecha" prefWidth="95" style="-fx-alignment: CENTER;">
+                    <cellValueFactory><PropertyValueFactory property="fecha"/></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Hora" prefWidth="75" style="-fx-alignment: CENTER;">
+                    <cellValueFactory><PropertyValueFactory property="hora"/></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Sala" prefWidth="110">
+                    <cellValueFactory><PropertyValueFactory property="sala"/></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Paciente" prefWidth="180">
+                    <cellValueFactory><PropertyValueFactory property="paciente"/></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Estado" prefWidth="105" style="-fx-alignment: CENTER;">
+                    <cellValueFactory><PropertyValueFactory property="estado"/></cellValueFactory>
+                </TableColumn>
+            </columns>
+        </TableView>
+    </center>
+
+    <right>
+        <VBox spacing="12" prefWidth="340" styleClass="panel-lateral">
+            <Label text="Detalle de Consulta" styleClass="titulo-modulo"/>
+            <Separator/>
+
+            <VBox spacing="4">
+                <Label text="Ficha del Paciente:" styleClass="label-campo"/>
+                <Label fx:id="lblPacienteNombre" text="Seleccione una cita..." style="-fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+                <Label fx:id="lblPacienteInfo" text="DNI: --- | Tel: --- | Género: ---" styleClass="label-info" wrapText="true"/>
+                <Label fx:id="lblCitaEstado" text="Estado: ---" style="-fx-font-weight: bold; -fx-text-fill: #2980b9;"/>
+            </VBox>
+
+            <Separator/>
+
+            <VBox spacing="5" VBox.vgrow="ALWAYS">
+                <Label text="Observaciones / Diagnóstico:" styleClass="label-campo"/>
+                <TextArea fx:id="txtObservaciones" promptText="Escriba el diagnóstico o indicaciones médicas..."
+                          wrapText="true" VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            <Separator/>
+
+            <VBox spacing="10">
+                <Button text="Guardar Diagnóstico" onAction="#guardarObservaciones"
+                        maxWidth="Infinity" styleClass="btn-primary"/>
+                <Button text="Finalizar Consulta (Salida)" onAction="#finalizarConsulta"
+                        maxWidth="Infinity" styleClass="btn-danger-outline"/>
+            </VBox>
+        </VBox>
+    </right>
+</BorderPane>

@@ -7,7 +7,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" 
             fx:controller="com.sisano.controller.PacientesController"
-            stylesheets="@estilos.css">
+            stylesheets="@styles.css">
 
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
     

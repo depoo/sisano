@@ -2,6 +2,7 @@ package com.sisano.service.strategy;
 
 import com.sisano.config.DatabaseConnection;
 import com.sisano.model.Cita;
+import com.sisano.service.state.CitaContext;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -10,15 +11,24 @@ public class SalidaStrategy implements IProcesamientoStrategy {
 
     @Override
     public void procesar(Cita cita) {
-        String sql = "UPDATE Cita SET estado = 'FINALIZADA' WHERE id_cita = ?";
+        // 1. State valida la transición y dispara Observer automáticamente
+        CitaContext context = new CitaContext(cita);
+        context.finalizar();
+
+        // 2. Persiste el nuevo estado en SQL Server
+        String sql = "UPDATE Cita SET estado = ? WHERE id_cita = ?";
         try (Connection con = DatabaseConnection.getInstance().getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, cita.getId());
+            ps.setString(1, cita.getEstado());
+            ps.setInt(2, cita.getId());
             ps.executeUpdate();
-            System.out.println("Cita finalizada. Generando orden de cobro...");
-        } catch (SQLException e) { e.printStackTrace(); }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
-    public String getNombreMovimiento() { return "FINALIZACIÓN Y COBRO"; }
+    public String getNombreMovimiento() {
+        return "Finalización de Consulta (Salida)";
+    }
 }

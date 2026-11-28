@@ -5,12 +5,12 @@
 <?import javafx.scene.control.cell.PropertyValueFactory?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" 
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.sisano.controller.MedicosController"
             stylesheets="@styles.css">
 
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
-    
+
     <center>
         <TableView fx:id="tablaMedicos">
             <columnResizePolicy>
@@ -35,51 +35,63 @@
             </columns>
         </TableView>
     </center>
-    
+
     <right>
         <VBox spacing="15" prefWidth="320" styleClass="panel-lateral">
-            
+
             <Label text="Ficha del Médico" styleClass="titulo-modulo"/>
             <Separator/>
-            
+
             <VBox spacing="5">
                 <Label text="Código de Sistema:" styleClass="label-info"/>
                 <TextField fx:id="txtCodigo" disable="true" promptText="Automático"/>
             </VBox>
-            
+
             <VBox spacing="5">
                 <Label text="Datos Personales:" styleClass="label-campo"/>
                 <TextField fx:id="txtNombre" promptText="Nombre Completo"/>
-                
+
                 <HBox spacing="10">
                     <ComboBox fx:id="comboSexo" promptText="Sexo" prefWidth="110"/>
                     <TextField fx:id="txtTelefono" promptText="Teléfono" HBox.hgrow="ALWAYS"/>
                 </HBox>
             </VBox>
-            
+
             <VBox spacing="5">
                 <Label text="Especialidad:" styleClass="label-campo"/>
                 <HBox spacing="5" alignment="CENTER_LEFT">
-                    <ComboBox fx:id="comboEspecialidad" editable="true" maxWidth="Infinity" 
+                    <ComboBox fx:id="comboEspecialidad" editable="true" maxWidth="Infinity"
                               promptText="Seleccione Especialidad..." HBox.hgrow="ALWAYS"/>
-                    
-                    <Button text="+" onAction="#nuevaEspecialidad" styleClass="btn-icon ">
-                    
+
+                    <Button text="+" onAction="#nuevaEspecialidad" styleClass="btn-icon">
                         <tooltip>
                             <Tooltip text="Añadir nueva especialidad"/>
                         </tooltip>
                     </Button>
+
+                    <!-- NUEVO: Botón para eliminar la especialidad seleccionada -->
+                    <Button text="-" onAction="#eliminarEspecialidad" styleClass="btn-danger-outline" minWidth="35" minHeight="35">
+                        <tooltip>
+                            <Tooltip text="Eliminar especialidad seleccionada"/>
+                        </tooltip>
+                    </Button>
                 </HBox>
-                
+
                 <TextField fx:id="txtEmail" promptText="nombre@hospital.com"/>
             </VBox>
-            
-            <Region VBox.vgrow="ALWAYS" /> 
+
+            <Region VBox.vgrow="ALWAYS" />
             <Separator/>
-            
+
             <HBox spacing="10">
-                <Button text="Guardar"  onAction="#guardar" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="btn-primary"/>
-                <Button text="Eliminar"  onAction="#eliminar" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="btn-danger-outline"/>
+                <Button text="Guardar" onAction="#guardar" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="btn-primary"/>
+                <Button text="Eliminar" onAction="#eliminar" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="btn-danger-outline"/>
+            </HBox>
+
+            <!-- NUEVO: Botón para limpiar y crear nuevo médico -->
+            <HBox alignment="CENTER">
+                <Button text="Limpiar / Nuevo" onAction="#limpiar"
+                        style="-fx-background-color: transparent; -fx-text-fill: #7f8c8d; -fx-underline: true; -fx-cursor: hand;"/>
             </HBox>
         </VBox>
     </right>

@@ -13,7 +13,7 @@ public class DatabaseConnection {
     // Desacoplamiento de configuración 
     private static final String URL = "jdbc:sqlserver://localhost:1433;databaseName=SISANO_DB;encrypt=true;trustServerCertificate=true;";
     private static final String USER = "sa";
-    private static final String PASS = "123456";
+    private static final String PASS = "Sisano2026!";
 
     // Constructor vacío:  solo inicializa la estructura
     private DatabaseConnection() {

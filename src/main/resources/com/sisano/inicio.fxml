@@ -9,7 +9,7 @@
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" 
             fx:controller="com.sisano.controller.InicioController" 
             styleClass="dashboard-scroll"
-            stylesheets="@estilos.css">
+            stylesheets="@styles.css">
 
     <content>
         <VBox spacing="20" styleClass="dashboard-content">

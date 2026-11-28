@@ -5,6 +5,7 @@ public class Cita {
     private int idPaciente;
     private int idAsignacion; // id_disponibilidad
     private String observaciones;
+    private String estado;
     
     // CAMPO AUXILIAR (No existe en la tabla Cita, pero lo llenamos con JOIN)
     private String nombrePacienteAux; 
@@ -34,4 +35,12 @@ public class Cita {
     // Getters y Setters para el campo auxiliar
     public String getNombrePacienteAux() { return nombrePacienteAux; }
     public void setNombrePacienteAux(String nombrePacienteAux) { this.nombrePacienteAux = nombrePacienteAux; }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
 }

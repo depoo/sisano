@@ -5,7 +5,6 @@ import com.sisano.repository.impl.UsuarioRepositoryImpl;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import java.util.Optional;
 
 public class GestionController {
 
@@ -15,20 +14,21 @@ public class GestionController {
     @FXML private ComboBox<String> comboRol;
 
     private UsuarioRepositoryImpl repo = new UsuarioRepositoryImpl();
-    private Integer idEdicion = null;
+    // CAMBIO: Guardamos el usuario completo en edición para no perder idMedico, idPaciente ni la contraseña actual
+    private Usuario usuarioEnEdicion = null;
 
     @FXML
     public void initialize() {
         cargarRoles();
         cargarTabla();
-        
+
         tablaUsuarios.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) llenarFormulario(newVal);
         });
     }
 
     private void cargarRoles() {
-        comboRol.setItems(FXCollections.observableArrayList("ADMIN", "SECRETARIO"));
+        comboRol.setItems(FXCollections.observableArrayList("ADMIN", "SECRETARIO", "MEDICO", "PACIENTE"));
     }
 
     private void cargarTabla() {
@@ -36,31 +36,44 @@ public class GestionController {
     }
 
     private void llenarFormulario(Usuario u) {
-        idEdicion = u.getId();
+        usuarioEnEdicion = u;
         txtNombre.setText(u.getNombreCompleto());
         txtUsername.setText(u.getUsername());
-        txtPassword.setText(u.getPasswordHash()); 
+        // NUEVO: Por seguridad no mostramos la contraseña actual; solo se cambia si el Admin escribe una nueva
+        txtPassword.clear();
+        txtPassword.setPromptText("Dejar vacío para mantener actual");
         comboRol.setValue(u.getRol());
     }
 
     @FXML
     private void guardar() {
-        if (txtUsername.getText().isEmpty() || txtPassword.getText().isEmpty() || comboRol.getValue() == null) {
-            mostrarAlerta("Error", "Usuario, Contraseña y Rol son obligatorios.");
+        if (txtUsername.getText().isEmpty() || comboRol.getValue() == null) {
+            mostrarAlerta("Error", "Usuario y Rol son obligatorios.");
+            return;
+        }
+        if (usuarioEnEdicion == null && txtPassword.getText().isEmpty()) {
+            mostrarAlerta("Error", "Debes ingresar una contraseña para un usuario nuevo.");
             return;
         }
 
         Usuario u = new Usuario();
-        u.setNombreCompleto(txtNombre.getText());
-        u.setUsername(txtUsername.getText());
-        u.setPasswordHash(txtPassword.getText());
+        u.setNombreCompleto(txtNombre.getText().trim());
+        u.setUsername(txtUsername.getText().trim());
         u.setRol(comboRol.getValue());
 
         boolean exito;
-        if (idEdicion == null) {
+        if (usuarioEnEdicion == null) {
+            u.setPasswordHash(txtPassword.getText());
             exito = repo.guardar(u);
         } else {
-            u.setId(idEdicion);
+            u.setId(usuarioEnEdicion.getId());
+            // NUEVO: Si dejó el campo vacío, mantenemos la contraseña anterior; si escribió algo, la restablece
+            String nuevaPass = txtPassword.getText().isEmpty()
+                    ? usuarioEnEdicion.getPasswordHash()
+                    : txtPassword.getText();
+            u.setPasswordHash(nuevaPass);
+            u.setIdMedico(usuarioEnEdicion.getIdMedico());
+            u.setIdPaciente(usuarioEnEdicion.getIdPaciente());
             exito = repo.actualizar(u);
         }
 
@@ -77,25 +90,30 @@ public class GestionController {
     private void eliminar() {
         Usuario seleccionado = tablaUsuarios.getSelectionModel().getSelectedItem();
         if (seleccionado == null) return;
-        
+
         if (repo.eliminar(seleccionado.getId())) {
-            mostrarAlerta("Éxito", "Eliminado.");
+            mostrarAlerta("Éxito", "Usuario eliminado.");
             limpiar();
             cargarTabla();
         }
     }
-    
+
     @FXML
     private void limpiar() {
-        idEdicion = null;
+        usuarioEnEdicion = null;
         txtNombre.clear();
         txtUsername.clear();
         txtPassword.clear();
+        txtPassword.setPromptText("••••••••");
         comboRol.setValue(null);
         tablaUsuarios.getSelectionModel().clearSelection();
     }
-    
+
     private void mostrarAlerta(String titulo, String contenido) {
-        new Alert(Alert.AlertType.INFORMATION, contenido).show();
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(contenido);
+        alert.showAndWait();
     }
 }

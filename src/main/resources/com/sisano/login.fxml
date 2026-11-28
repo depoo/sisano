@@ -24,7 +24,9 @@
         
         <Button text="INGRESAR AL SISTEMA" onAction="#handleLogin" 
                 maxWidth="Infinity" styleClass="btn-primary" style="-fx-padding: 12;"/>
-        
+
+        <Hyperlink text="¿Olvidaste tu contraseña?" onAction="#recuperarPassword"
+               style="-fx-text-fill: #2980b9; -fx-underline: true;"/>
         <Label fx:id="lblError" textFill="#e74c3c" wrapText="true" textAlignment="CENTER"/>
     </VBox>
 </StackPane>
